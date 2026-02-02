@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Quiz 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  height:100vh;
+  background:linear-gradient(135deg,#ffb7a5,#ffd1c1);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  font-family:'Quicksand',sans-serif;
+}
+.card{
+  background:white;
+  width:90%;
+  max-width:420px;
+  padding:26px;
+  border-radius:22px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,.15);
+}
+h2{margin-bottom:10px}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  font-size:16px;
+  background:#ffe6de;
+}
+.primary{
+  background:#ff7a7a;
+  color:white;
+}
+.error{
+  margin-top:12px;
+  color:#c00000;
+  font-weight:bold;
+  animation:shake .4s;
+}
+img{
+  width:100%;
+  margin-top:12px;
+  border-radius:18px;
+  box-shadow:0 12px 30px rgba(255,120,120,.4);
+}
+
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  50%{transform:translateX(6px)}
+  75%{transform:translateX(-6px)}
+  100%{transform:translateX(0)}
+}
+
+/* POP CONFETTI */
+.confetti{
+  position:fixed;
+  width:12px;
+  height:12px;
+  border-radius:4px;
+  animation:pop .9s ease-out forwards;
+}
+@keyframes pop{
+  from{transform:scale(0) translate(0,0);opacity:1}
+  to{transform:scale(1.2) translate(var(--x),var(--y));opacity:0}
+}
+
+/* HEARTS */
+.heart{
+  position:fixed;
+  bottom:-10px;
+  animation:float 6s linear infinite;
+}
+@keyframes float{
+  to{transform:translateY(-110vh);opacity:0}
+}
+</style>
+</head>
+
+<body>
+<div class="card" id="card"></div>
+
+<script>
+const card=document.getElementById("card");
+let step=0;
+
+/* correct answers */
+const correct={4:1,5:2,6:3,7:3,8:3,9:2};
+
+const steps=[
+`<h2>Before we start… 👀</h2>
+<button class="primary" onclick="next()">Click</button>`,
+
+`<h2>Do you trust me? 💕</h2>
+<button onclick="next()">Yes</button>
+<button onclick="next()">Obviously</button>`,
+
+`<h2>Be honest… 😌</h2>
+<button class="primary" onclick="next()">Always</button>`,
+
+`<h2>I have some questions for you 👀</h2>
+<button class="primary" onclick="next()">Show me</button>`,
+
+`<h2>What was the first thing you noticed about me? 💋</h2>
+<button onclick="answer(0)">My smile 😊</button>
+<button onclick="answer(1)">My eyes 👀</button>
+<button onclick="answer(2)">My attitude 😌</button>
+<button onclick="answer(3)">My voice 🎶</button>
+<div id="msg"></div>`,
+
+`<h2>What do I find most attractive about you? 😘</h2>
+<button onclick="answer(0)">Your smile 😍</button>
+<button onclick="answer(1)">Your confidence 😎</button>
+<button onclick="answer(2)">The way you treat me 💞</button>
+<button onclick="answer(3)">Everything (duh) 😘</button>
+<div id="msg"></div>`,
+
+`<h2>When I’m upset, what do I want most? 😤</h2>
+<button onclick="answer(0)">Hugs 🤗</button>
+<button onclick="answer(1)">Sweet words 💬</button>
+<button onclick="answer(2)">Space 😶</button>
+<button onclick="answer(3)">Food + you 😋</button>
+<div id="msg"></div>`,
+
+`<h2>Perfect romantic night with you? 😏</h2>
+<button onclick="answer(0)">Talks & cuddles 💕</button>
+<button onclick="answer(1)">Movie night 🎬</button>
+<button onclick="answer(2)">Cute date 🌃</button>
+<button onclick="answer(3)">Staying in and getting a little naughty 😈</button>
+<div id="msg"></div>`,
+
+`<h2>Favorite place for your kisses? 💋</h2>
+<button onclick="answer(0)">My lips 💋</button>
+<button onclick="answer(1)">My forehead 🥺</button>
+<button onclick="answer(2)">My neck 😏</button>
+<button onclick="answer(3)">Everywhere you touch 😈</button>
+<div id="msg"></div>`,
+
+`<h2>What was special about this moment? 🥹</h2>
+<img src="photo.jpg">
+<button onclick="answer(0)">Long drive 🚗</button>
+<button onclick="answer(1)">Snacks 🍟</button>
+<button onclick="answer(2)">Our first date 💕</button>
+<button onclick="answer(3)">Random photo 😌</button>
+<div id="msg"></div>`,
+
+`<h2>Will you be my Valentine? 💘</h2>
+<button class="primary" onclick="yes()">Yes 💖</button>
+<button onclick="no()">No</button>
+<div id="msg"></div>`,
+
+`<h2>YAYAYAYA!!!!! 🎊🎊</h2>
+<p><strong>You are my Valentine!!!!! 😍</strong></p>
+<p>Thank you for making my special!! ❤️</p>`
+];
+
+function next(){
+  step++;
+  render();
+}
+
+function answer(c){
+  if(c===correct[step]){
+    popConfetti();
+    step++;
+    setTimeout(render,400);
+  }else{
+    document.getElementById("msg").innerHTML=
+    `<div class="error">😡 I will kill you after the test…</div>`;
+  }
+}
+
+function yes(){
+  popConfetti();
+  step++;
+  setTimeout(render,400);
+}
+
+function no(){
+  document.getElementById("msg").innerHTML=
+  `<div class="error">❌ Invalid choice!! System has already decided that you are my valentine..💕</div>`;
+}
+
+function render(){
+  card.innerHTML=steps[step];
+}
+
+/* CONFETTI POP */
+function popConfetti(){
+  for(let i=0;i<50;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left="50vw";
+    c.style.top="50vh";
+    c.style.background=`hsl(${Math.random()*360},100%,60%)`;
+    c.style.setProperty("--x",(Math.random()*300-150)+"px");
+    c.style.setProperty("--y",(Math.random()*300-150)+"px");
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),900);
+  }
+}
+
+/* HEARTS */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerText="💖";
+  h.style.left=Math.random()*100+"vw";
+  h.style.fontSize=(Math.random()*20+18)+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},700);
+
+render();
+</script>
+</body>
+</html>
